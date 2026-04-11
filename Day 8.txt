@@ -1,0 +1,54 @@
+def StartTest(request):
+    subject = request.GET['subject']
+    request.session['subject'] = subject
+    question = Questions.objects.filter(subject = subject).values()
+
+    # select * from questions where subject =  request.GET['subject']
+
+    allquestions = list(question)
+    request.session['allquestions']  = allquestions
+
+    return render (request,'starttest.html',{'question':allquestions[0]})
+
+def NextQuestion(request):
+    allquestions = request.session['allquestions'] 
+    questionindex = request.session['qno'] #0
+
+    if 'op' in request.GET :
+        allquestions = request.session['answer']  # {}
+        allquestions[request.GET['qno']] = [request.GET['qno'], request.GET['qtext'], request.GET['op'], request.GET['answer']]
+
+        # allquestions = {1 : [1, 2*2 , 4 ,4]}
+
+        # d1 = {}
+        # d1['name'] = 'pratik'
+        # d1
+
+    try : 
+        if questionindex <= len(allquestions) :
+            request.session['qno'] +=1 
+            question = allquestions[request.session['qno']] 
+    except  Exception as e:
+            return render (request,'starttest.html',{ "msg": "go to previous question"})
+
+    return render (request,'starttest.html',{'question':question})
+
+def PreviousQuestion(request):
+    allquestions = request.session['allquestions'] 
+    questionindex = request.session['qno']
+
+    if 'op' in request.GET :
+        allquestions = request.session['answer']  # {}
+        allquestions[request.GET['qno']] = [request.GET['qno'], request.GET['qtext'], request.GET['op'], request.GET['answer']]
+
+        # allquestions = {1 : [1, 2*2 , 4 ,4]}
+
+    try : 
+        if questionindex > 0 :
+            request.session['qno'] -=1 
+            question = allquestions[request.session['qno']] 
+    except  Exception as e:
+            return render (request,'starttest.html',{ "msg": "go to Next question"})
+
+    return render (request,'starttest.html',{'question':question})
+
